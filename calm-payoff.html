@@ -51,6 +51,20 @@ th,td{text-align:right;padding:8px 4px;border-top:1px solid var(--line);white-sp
 th:first-child,td:first-child{text-align:left}
 th{color:var(--mut);font-weight:600;border-top:0}
 .scroll{overflow-x:auto}
+.hero{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+.hero .date{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:2px 0 6px}
+.hero .bar{background:rgba(255,255,255,.25)}
+.hero .bar i{background:var(--pri-ink)}
+:root[data-theme=dark] .hero .bar{background:rgba(0,0,0,.2)}
+.bar.thin{height:8px;margin:8px 0 0;max-width:260px}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--mut);font-size:14px;padding:6px 0}
+.chart{width:100%;height:auto;display:block;margin:6px 0 2px}
+.chart .area{fill:var(--acc-soft)}
+.chart .line{fill:none;stroke:var(--acc);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.chart .dot{fill:var(--acc)}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.sample{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
 .stat{background:var(--bg);border-radius:12px;padding:12px}
 .stat b{display:block;font-size:20px}
@@ -117,7 +131,7 @@ function norm(d){
   if(TRIAL){debts=debts.slice(0,2);strat='snowball';}
   var ids={};debts.forEach(function(x){ids[x.id]=1;});
   var pays=(Array.isArray(d.pays)?d.pays:[]).filter(function(p){return p&&typeof p==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(p.date||'');}).map(function(p){return{id:typeof p.id==='string'?p.id:uid(),debt:String(p.debt||''),name:String(p.name||'').slice(0,40),date:p.date,amt:num(p.amt)};});
-  return {v:1,cur:typeof d.cur==='string'?d.cur.slice(0,4):'$',theme:['auto','light','dark'].indexOf(d.theme)>=0?d.theme:'auto',calm:!!d.calm,strategy:strat,extra:num(d.extra),debts:debts,pays:pays.slice(-500),cleared:Math.round(num(d.cleared))};
+  return {v:1,cur:typeof d.cur==='string'?d.cur.slice(0,4):'$',theme:['auto','light','dark'].indexOf(d.theme)>=0?d.theme:'auto',calm:!!d.calm,strategy:strat,extra:num(d.extra),debts:debts,pays:pays.slice(-500),cleared:Math.round(num(d.cleared)),sample:!!d.sample};
 }
 function load(){var d=null;try{d=JSON.parse(localStorage.getItem(KEY));}catch(e){d=mem;}return norm(d);}
 function save(){mem=S;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -166,6 +180,18 @@ function locked(title,inner){
 }
 
 
+function sampleBanner(){
+  return S.sample?'<div class="note sample"><span>These are sample debts, not yours.</span><button class="btn sm" data-act="clearSample">Clear and add my own</button></div>':'';
+}
+function chartSVG(p,startTotal){
+  var W=600,H=170,pts=[startTotal].concat(p.sched.map(function(r){return r.bal;}));
+  var max=Math.max.apply(null,pts)||1,n=pts.length-1||1;
+  var xy=pts.map(function(v,i){return [(i/n*(W-8)+4),(H-8-(v/max)*(H-24))];});
+  var line=xy.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');
+  var t0=new Date();
+  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Total owed falling to zero"><polygon class="area" points="4,'+(H-8)+' '+line+' '+(W-4)+','+(H-8)+'"/><polyline class="line" points="'+line+'"/><circle class="dot" cx="'+xy[0][0].toFixed(1)+'" cy="'+xy[0][1].toFixed(1)+'" r="6"/><circle class="dot" cx="'+xy[n][0].toFixed(1)+'" cy="'+xy[n][1].toFixed(1)+'" r="6"/></svg>'+
+    '<div class="axis"><span>Now: '+esc(fmt(startTotal))+'</span><span>'+esc(monthLabel(addMonths(t0,p.months-1)))+': '+esc(fmt(0))+'</span></div>';
+}
 function debtForm(d){
   var n=d||{name:'',bal:'',apr:'',min:'',due:1};
   return '<div class="card"><h2>'+(d?'Edit debt':'Add a debt')+'</h2>'+
@@ -181,7 +207,7 @@ function debtForm(d){
 
 function vFocus(){
   if(!S.debts.length){
-    return '<div class="card"><div class="step">Start here</div><h1>Add one debt. Just one.</h1><p class="mut">You only need the balance, the interest rate and the minimum payment. The plan builds itself from there.</p><button class="btn wide" data-act="addDebt">Add my first debt</button></div>';
+    return '<div class="card"><div class="step">Start here</div><h1>Add one debt. Just one.</h1><p class="mut">You only need the balance, the interest rate and the minimum payment. The plan builds itself from there.</p><button class="btn wide" data-act="addDebt">Add my first debt</button><p style="margin:12px 0 0"><button class="btn ghost wide" data-act="sample">Look around with sample debts first</button></p></div>';
   }
   var act=active(),h='';
   var start=S.debts.reduce(function(t,d){return t+d.start;},0),now=S.debts.reduce(function(t,d){return t+d.bal;},0);
@@ -192,6 +218,8 @@ function vFocus(){
   var p=plan();
   var focusId=orderIds(act,S.strategy)[0];
   var today=new Date();
+  h+=sampleBanner();
+  if(!p.stuck)h+='<div class="card hero"><div class="sm">Debt-free by</div><div class="date">'+esc(monthLabel(addMonths(today,p.months-1)))+'</div><div class="sm"><span class="hush">'+esc(fmt(now))+' to go &middot; </span>'+span(p.months)+' &middot; '+act.length+(act.length===1?' debt':' debts')+'</div><div class="bar" role="img" aria-label="'+pct+' percent paid off"><i style="width:'+pct+'%"></i></div><div class="sm">'+pct+'% paid off</div></div>';
   var todo=act.filter(function(d){return !paidThisMonth(d.id);}).sort(function(a,b){return a.due-b.due;});
   if(todo.length){
     var d=todo[0];
@@ -202,17 +230,15 @@ function vFocus(){
       '<p class="mut">Due on the '+ord(due.getDate())+' of '+MONTHS[due.getMonth()]+'.'+(d.id===focusId&&S.extra>0?' Includes your extra '+esc(fmt(Math.min(S.extra,amt)))+'.':'')+'</p>'+
       '<label>Amount you paid<input id="pay-amt" inputmode="decimal" value="'+esc(Math.round(amt*100)/100)+'"></label>'+
       '<button class="btn wide" data-act="pay" data-id="'+esc(d.id)+'">I paid this</button>'+
-      (todo.length>1?'<p class="mut sm" style="margin-top:10px">After this: '+(todo.length-1)+' more this month. One at a time.</p>':'')+'</div>';
+      '<details><summary>Everything due this month ('+act.length+')</summary><ul class="list">'+act.slice().sort(function(a,b){return a.due-b.due;}).map(function(x){var paid=paidThisMonth(x.id);return '<li><span>'+esc(x.name)+'<br><span class="sm mut">due '+ord(x.due)+'</span></span><span>'+(paid?'<span class="pill">Paid</span>':esc(fmt(Math.min(x.bal,x.min+(x.id===focusId?S.extra:0)))))+'</span></li>';}).join('')+'</ul></details></div>';
   }else{
     var nd=act.slice().sort(function(a,b){return a.due-b.due;})[0];
     var nx=dueDate(nd,addMonths(today,1));
     h+='<div class="card"><div class="step">All done for '+MONTHS[today.getMonth()]+'</div><h1>Nothing to do right now.</h1><p class="mut">Next payment: '+esc(nd.name)+' on the '+ord(nx.getDate())+' of '+MONTHS[nx.getMonth()]+'.</p></div>';
   }
-  h+='<div class="card"><h2>Progress</h2><div class="bar" role="img" aria-label="'+pct+' percent paid off"><i style="width:'+pct+'%"></i></div>'+
-    '<p class="sm mut">'+pct+'% paid off<span class="hush"> &middot; '+esc(fmt(now))+' left of '+esc(fmt(start))+'</span></p>';
-  if(p.stuck)h+='<div class="note">Right now the payments do not cover the interest, so the balance would not go down. Open What-if or Debts and raise a payment.</div>';
-  else h+='<p>Debt-free in <b>'+esc(monthLabel(addMonths(today,p.months-1)))+'</b> if you keep this up. That is '+span(p.months)+'.</p>';
-  h+='<p class="sm mut">Focus debt: <b>'+esc(debtName(focusId))+'</b>. Extra money goes here first.</p>';
+  h+='<div class="card"><h2>Where the extra goes</h2>';
+  if(p.stuck)h+='<div class="note">Right now the payments do not cover the interest, so the balance would not go down. Open Debts and raise a payment.</div>';
+  h+='<p>Focus debt: <b>'+esc(debtName(focusId))+'</b>. Anything extra goes here first. When it clears, its payment rolls on to the next one.</p>';
   if(S.cleared>0)h+='<p><span class="pill">'+S.cleared+(S.cleared===1?' debt cleared':' debts cleared')+'</span></p>';
   h+='</div>';
   if(S.pays.length){
@@ -226,14 +252,14 @@ function vFocus(){
 function vDebts(){
   if(U.adding)return debtForm(null);
   if(U.edit){for(var i=0;i<S.debts.length;i++)if(S.debts[i].id===U.edit)return debtForm(S.debts[i]);}
-  var h='<div class="card"><h2>Your debts</h2>';
+  var h=sampleBanner()+'<div class="card"><h2>Your debts</h2>';
   if(!S.debts.length)h+='<p class="mut">Nothing here yet.</p>';
   else{
     var list=S.debts.slice();
     if(S.strategy!=='custom'){var o=orderIds(active(),S.strategy);list.sort(function(a,b){var x=o.indexOf(a.id),y=o.indexOf(b.id);return (x<0?999:x)-(y<0?999:y);});}
     h+='<ul class="list">'+list.map(function(d,i){
       var done=d.bal<=0.005;
-      return '<li><span><b>'+esc(d.name)+'</b> '+(done?'<span class="pill">Cleared</span>':(i===0?'<span class="pill">Focus</span>':''))+'<br><span class="sm mut">'+esc(fmt(d.bal))+' &middot; '+esc(d.apr)+'% &middot; min '+esc(fmt(d.min))+' &middot; due '+ord(d.due)+'</span></span>'+
+      return '<li><span><b>'+esc(d.name)+'</b> '+(done?'<span class="pill">Cleared</span>':(i===0?'<span class="pill">Focus</span>':''))+'<br><span class="sm mut">'+esc(fmt(d.bal))+' &middot; '+esc(d.apr)+'% &middot; min '+esc(fmt(d.min))+' &middot; due '+ord(d.due)+'</span><span class="bar thin" style="display:block" role="img" aria-label="'+(d.start>0?Math.round((d.start-d.bal)/d.start*100):0)+' percent paid"><i style="width:'+(d.start>0?Math.max(0,Math.min(100,Math.round((d.start-d.bal)/d.start*100))):0)+'%"></i></span></span>'+
         '<span class="row tight">'+
         
         '<button class="btn ghost sm" data-act="editDebt" data-id="'+esc(d.id)+'">Edit</button></span></li>';
@@ -268,10 +294,13 @@ function vPlan(){
   h+='<div class="stats"><div class="stat"><span class="sm mut">Debt-free</span><b>'+esc(monthLabel(addMonths(t0,p.months-1)))+'</b></div><div class="stat"><span class="sm mut">Time</span><b>'+span(p.months)+'</b></div><div class="stat"><span class="sm mut">Total interest</span><b>'+esc(fmt(p.interest))+'</b></div></div>';
   if(base.stuck)h+='<div class="ok">Paying only the minimums, these debts would take more than 50 years. Your plan ends them in '+span(p.months)+'.</div>';
   else if(base.months>p.months||base.interest-p.interest>0.5)h+='<div class="ok">Compared with paying only the minimums, you finish <b>'+span(base.months-p.months)+' sooner</b> and keep <b>'+esc(fmt(base.interest-p.interest))+'</b> in interest.</div>';
-  h+='<ul class="list">'+orderIds(act,S.strategy).map(function(id){return '<li><span>'+esc(debtName(id))+'</span><span class="mut">cleared '+esc(monthLabel(addMonths(t0,p.payoff[id]-1)))+'</span></li>';}).join('')+'</ul></div>';
+  h+=chartSVG(p,act.reduce(function(t,d){return t+d.bal;},0));
+  h+='<ul class="list" style="margin-top:10px">'+orderIds(act,S.strategy).map(function(id){return '<li><span>'+esc(debtName(id))+'</span><span class="mut">cleared '+esc(monthLabel(addMonths(t0,p.payoff[id]-1)))+'</span></li>';}).join('')+'</ul></div>';
+  
   
   if(TRIAL){
     h+='<div class="card"><h2>Month by month</h2>'+planTable(p,3)+'</div>';
+    h+=locked('Compare snowball and avalanche side by side','<h2>Which method is best for you?</h2><table><thead><tr><th>Method</th><th>Debt-free</th><th>Interest</th></tr></thead><tbody><tr><td>Snowball</td><td>Aug 2028</td><td>909</td></tr><tr><td>Avalanche</td><td>Jul 2028</td><td>861</td></tr></tbody></table>');
     h+=locked('Full month-by-month schedule, print and PDF','<h2>Every month to debt-free</h2>'+planTable(p,9));
     return h;
   }
@@ -289,6 +318,7 @@ function vTools(){
   h+=locked('What-if slider','<h2>What if I added a little more?</h2><p>Drag to try an extra monthly amount.</p><div class="bar"><i style="width:45%"></i></div><div class="stats"><div class="stat"><span class="sm">Debt-free</span><b>Mar 2028</b></div><div class="stat"><span class="sm">Time</span><b>1 year 4 months</b></div><div class="stat"><span class="sm">Interest</span><b>412</b></div></div>');
   h+=locked('Calendar reminders and backup','<h2>Calendar reminders</h2><p>A monthly reminder for each debt, in your own calendar.</p><p><span class="btn">Download calendar file</span></p><h2>Backup</h2><p><span class="btn">Save a backup file</span></p>');
   
+  h+='<div class="card"><h2>How this works</h2><ul class="list"><li><span>1. Add each debt once: balance, interest rate, minimum payment and due day.</span></li><li><span>2. Today shows the one payment to make next. Tap "I paid this" when it is done.</span></li><li><span>3. When a statement arrives, tap Edit on that debt and type the new balance. Interest is estimated monthly, so your lender may differ by a little.</span></li><li><span>4. On a phone, open your browser menu and choose "Add to Home Screen" to keep it one tap away.</span></li></ul></div>';
   h+='<div class="card"><h2>Display</h2>'+
     '<label>Currency symbol<input id="cur" maxlength="4" value="'+esc(S.cur)+'"></label>'+
     '<label>Appearance<select id="theme"><option value="auto"'+(S.theme==='auto'?' selected':'')+'>Match my device</option><option value="light"'+(S.theme==='light'?' selected':'')+'>Light</option><option value="dark"'+(S.theme==='dark'?' selected':'')+'>Dark</option></select></label>'+
@@ -348,6 +378,13 @@ var ACT={
   saveDisplay:function(){S.cur=val('cur').slice(0,4);S.theme=val('theme');if(['auto','light','dark'].indexOf(S.theme)<0)S.theme='auto';var c=document.getElementById('calm');S.calm=!!(c&&c.checked);save();applyTheme();toast('Saved.');},
   reset:function(){U.confirmReset=true;},
   resetNo:function(){U.confirmReset=false;},
+  sample:function(){
+    var ds=[['Store card',640,900,26.9,30,8],['Visa card',2350,3000,21.9,75,20],['Car loan',7800,9500,9.5,260,3],['Student loan',11200,12000,5.5,130,25]];
+    if(TRIAL)ds=ds.slice(0,2);
+    S.debts=ds.map(function(x,i){return{id:'s'+i,name:x[0],bal:x[1],start:x[2],apr:x[3],min:x[4],due:x[5]};});
+    S.extra=100;S.pays=[];S.cleared=0;S.sample=true;U.tab='focus';save();toast('Sample debts loaded. Tap around.');
+  },
+  clearSample:function(){var keep={cur:S.cur,theme:S.theme,calm:S.calm};S=norm(keep);U.tab='focus';save();toast('Cleared. Add your first debt.');},
   resetYes:function(){var keep={cur:S.cur,theme:S.theme,calm:S.calm};S=norm(keep);U.confirmReset=false;save();toast('Cleared.');}
   
 };
