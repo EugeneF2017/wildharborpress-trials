@@ -90,6 +90,25 @@ footer{font-size:12px;color:var(--mut);text-align:center;margin-top:18px}
 .bar.wide{max-width:none}
 .hero p{margin:0 0 6px}
 .hero .bar i{background:var(--pri-ink)}
+:root[data-pal=ocean]{--pri:#1d4f80;--acc:#2f7fc1;--acc-soft:#e4eef9}
+@media (prefers-color-scheme:dark){:root[data-pal=ocean]:not([data-theme=light]){--pri:#8ab8ea;--acc:#8ab8ea;--acc-soft:#1b2e45}}
+:root[data-pal=ocean][data-theme=dark]{--pri:#8ab8ea;--acc:#8ab8ea;--acc-soft:#1b2e45}
+:root[data-pal=forest]{--pri:#2f5a3a;--acc:#4f9a5f;--acc-soft:#e5f3e7}
+@media (prefers-color-scheme:dark){:root[data-pal=forest]:not([data-theme=light]){--pri:#93cf9f;--acc:#93cf9f;--acc-soft:#1e3524}}
+:root[data-pal=forest][data-theme=dark]{--pri:#93cf9f;--acc:#93cf9f;--acc-soft:#1e3524}
+:root[data-pal=plum]{--pri:#5b3a6e;--acc:#8a5aa8;--acc-soft:#f0e8f5}
+@media (prefers-color-scheme:dark){:root[data-pal=plum]:not([data-theme=light]){--pri:#c6a5dc;--acc:#c6a5dc;--acc-soft:#33243d}}
+:root[data-pal=plum][data-theme=dark]{--pri:#c6a5dc;--acc:#c6a5dc;--acc-soft:#33243d}
+:root[data-pal=clay]{--pri:#7a4030;--acc:#b8674a;--acc-soft:#f7e9e3}
+@media (prefers-color-scheme:dark){:root[data-pal=clay]:not([data-theme=light]){--pri:#e3a48c;--acc:#e3a48c;--acc-soft:#3d2820}}
+:root[data-pal=clay][data-theme=dark]{--pri:#e3a48c;--acc:#e3a48c;--acc-soft:#3d2820}
+:root[data-pal=slate]{--pri:#36424f;--acc:#5f7387;--acc-soft:#e8edf2}
+@media (prefers-color-scheme:dark){:root[data-pal=slate]:not([data-theme=light]){--pri:#a9bccd;--acc:#a9bccd;--acc-soft:#26303a}}
+:root[data-pal=slate][data-theme=dark]{--pri:#a9bccd;--acc:#a9bccd;--acc-soft:#26303a}
+.pals{display:flex;flex-wrap:wrap;gap:10px}
+.pal{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px 8px 8px;font:inherit;font-size:14px;cursor:pointer;min-height:44px}
+.pal i{width:26px;height:26px;border-radius:50%;display:block}
+.pal[aria-pressed=true]{border-color:var(--pri);font-weight:700}
 </style>
 </head>
 <body>
@@ -100,6 +119,9 @@ footer{font-size:12px;color:var(--mut);text-align:center;margin-top:18px}
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 'use strict';
+var PALS=[['harbor','Harbor','#1f4e5f'],['ocean','Ocean','#1d4f80'],['forest','Forest','#2f5a3a'],['plum','Plum','#5b3a6e'],['clay','Clay','#7a4030'],['slate','Slate','#36424f']];
+function validPal(p){for(var i=0;i<PALS.length;i++)if(PALS[i][0]===p)return p;return 'harbor';}
+function palCard(){return '<div class="card"><h2>Colour palette</h2><p class="mut sm">Pick the look you like. It works in light and dark mode and is remembered on this device.</p><div class="pals">'+PALS.map(function(p){return '<button class="pal" data-act="pal" data-id="'+p[0]+'" aria-pressed="'+(S.pal===p[0]?'true':'false')+'"><i style="background:'+p[2]+'"></i>'+p[1]+'</button>';}).join('')+'</div></div>';}
 
 // Trial only: paste your Etsy listing URL here.
 var ETSY_URL='https://www.etsy.com/listing/4630443830';
@@ -135,7 +157,7 @@ function clampDay(v){var n=Math.round(num(v));return n<1?1:n>31?31:n;}
 function normList(a,f){return Array.isArray(a)?a.map(f).filter(Boolean):[];}
 function norm(d){
   d=d&&typeof d==='object'?d:{};
-  var o={v:1,cur:typeof d.cur==='string'?d.cur.slice(0,4):'$',theme:['auto','light','dark'].indexOf(d.theme)>=0?d.theme:'auto',calm:!!d.calm,sample:!!d.sample};
+  var o={v:1,cur:typeof d.cur==='string'?d.cur.slice(0,4):'$',theme:['auto','light','dark'].indexOf(d.theme)>=0?d.theme:'auto',pal:validPal(d.pal),calm:!!d.calm,sample:!!d.sample};
   o.incomes=normList(d.incomes,function(x){if(!x||typeof x!=='object')return null;var f=['monthly','biweekly','weekly'].indexOf(x.freq)>=0?x.freq:'monthly';return{id:String(x.id||uid()),name:String(x.name||'Income').slice(0,40),amt:num(x.amt),freq:f,day:clampDay(x.day||1),start:parseYmd(x.start)?x.start:ymd(now())};});
   o.bills=normList(d.bills,function(x){if(!x||typeof x!=='object')return null;return{id:String(x.id||uid()),name:String(x.name||'Bill').slice(0,40),amt:num(x.amt),day:clampDay(x.day||1)};});
   o.cats=normList(d.cats,function(x){if(!x||typeof x!=='object')return null;return{id:String(x.id||uid()),name:String(x.name||'Other').slice(0,24),cap:num(x.cap)};});
@@ -199,7 +221,7 @@ function catName(id){for(var i=0;i<S.cats.length;i++)if(S.cats[i].id===id)return
 function byId(a,id){for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null;}
 
 function toast(t){var el=document.getElementById('toast');el.textContent=t;el.className='on';clearTimeout(toast.t);toast.t=setTimeout(function(){el.className='';},2600);}
-function applyTheme(){var r=document.documentElement;if(S.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',S.theme);document.body.className=S.calm?'calm':'';}
+function applyTheme(){var r=document.documentElement;if(S.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',S.theme);if(S.pal&&S.pal!=='harbor')r.setAttribute('data-pal',S.pal);else r.removeAttribute('data-pal');document.body.className=S.calm?'calm':'';}
 
 
 function locked(title,inner){
@@ -288,6 +310,10 @@ function vTools(){
   if(TRIAL)h+=locked('Backup, restore, CSV export and print',tools);
   
   h+='<div class="card"><h2>How this works</h2><p class="sm">Safe to spend = this month\'s income, minus your bills, debt minimums and savings goals, minus what you have already spent. The daily figure spreads what is left over the days remaining in the month.</p><p class="sm mut">You type in your own numbers. This does not connect to your bank, and it is not financial advice.</p></div>';
+  
+  
+  h+=locked('Colour palettes',palCard());
+  
   h+='<div class="card"><h2>Start again</h2>'+(U.confirmReset?'<p class="note">This removes everything you have entered here. It cannot be undone.</p><div class="row"><button class="btn" data-act="resetYes">Yes, clear everything</button><button class="btn ghost" data-act="cancel">Keep my data</button></div>':'<div class="row"><button class="btn ghost" data-act="sample">Load sample numbers</button><button class="btn ghost" data-act="reset">Clear everything</button></div>')+'</div>';
   return h;
 }
@@ -315,6 +341,7 @@ function upsert(a,id,o){var x=id?byId(a,id):null;if(x){for(var k in o)x[k]=o[k];
 function closeForm(){U.add=null;U.edit=null;}
 
 var ACT={
+  pal:function(id){if(TRIAL)return;S.pal=validPal(id);save();applyTheme();toast('Palette changed.');},
   goMoney:function(){U.tab='money';},
   cancel:function(){closeForm();U.confirmReset=false;},
   addExp:function(){var a=num(val('e-amt'));if(!a){toast('Type an amount first.');return;}S.exps.push({id:uid(),date:ymd(now()),amt:a,cat:val('e-cat')||S.cats[0].id,note:val('e-note').slice(0,60)});save();toast('Added. Safe to spend updated.');},
@@ -338,14 +365,14 @@ var ACT={
   pay:function(id){setPaid(id,true);var d=byId(S.debts,id);if(d){d.bal=Math.max(0,Math.round((d.bal-Math.min(d.min,d.bal))*100)/100);}save();toast('Marked as paid.');},
   unpay:function(id){setPaid(id,false);save();},
   saveSet:function(){S.cur=val('s-cur').slice(0,4);S.theme=val('s-theme')||'auto';var c=document.getElementById('s-calm');S.calm=!!(c&&c.checked);save();applyTheme();toast('Saved.');},
-  sample:function(){var t=now();S=norm({cur:S.cur,theme:S.theme,sample:true,
+  sample:function(){var t=now();S=norm({cur:S.cur,theme:S.theme,pal:S.pal,sample:true,
     incomes:[{id:'i1',name:'Salary',amt:1900,freq:'biweekly',start:ymd(addDays(new Date(t.getFullYear(),t.getMonth(),1,12),4))}],
     bills:[{id:'b1',name:'Rent',amt:1150,day:1},{id:'b2',name:'Phone',amt:45,day:12},{id:'b3',name:'Car insurance',amt:120,day:18},{id:'b4',name:'Internet',amt:60,day:22},{id:'b5',name:'Streaming',amt:16,day:27}],
     exps:[{date:ymd(t),amt:6.5,cat:'c1',note:'Coffee'},{date:ymd(addDays(t,-1)),amt:84.2,cat:'c0',note:'Weekly shop'},{date:ymd(addDays(t,-1)),amt:22,cat:'c2',note:'Fuel'}].filter(function(e){return e.date.slice(0,7)===ym(t);})});
     save();U.tab='today';closeForm();U.confirmReset=false;toast('Sample numbers loaded.');},
-  clearSample:function(){S=norm({cur:S.cur,theme:S.theme,calm:S.calm});save();U.tab='today';},
+  clearSample:function(){S=norm({cur:S.cur,theme:S.theme,pal:S.pal,calm:S.calm});save();U.tab='today';},
   reset:function(){U.confirmReset=true;},
-  resetYes:function(){S=norm({cur:S.cur,theme:S.theme});save();U.confirmReset=false;U.tab='today';toast('Cleared.');}
+  resetYes:function(){S=norm({cur:S.cur,theme:S.theme,pal:S.pal});save();U.confirmReset=false;U.tab='today';toast('Cleared.');}
   
 };
 document.addEventListener('click',function(e){

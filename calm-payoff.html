@@ -86,6 +86,25 @@ footer{font-size:12px;color:var(--mut);text-align:center;margin-top:18px}
   .card{border:0;padding:0 0 12px}
   .scroll{overflow:visible}
 }
+:root[data-pal=ocean]{--pri:#1d4f80;--acc:#2f7fc1;--acc-soft:#e4eef9}
+@media (prefers-color-scheme:dark){:root[data-pal=ocean]:not([data-theme=light]){--pri:#8ab8ea;--acc:#8ab8ea;--acc-soft:#1b2e45}}
+:root[data-pal=ocean][data-theme=dark]{--pri:#8ab8ea;--acc:#8ab8ea;--acc-soft:#1b2e45}
+:root[data-pal=forest]{--pri:#2f5a3a;--acc:#4f9a5f;--acc-soft:#e5f3e7}
+@media (prefers-color-scheme:dark){:root[data-pal=forest]:not([data-theme=light]){--pri:#93cf9f;--acc:#93cf9f;--acc-soft:#1e3524}}
+:root[data-pal=forest][data-theme=dark]{--pri:#93cf9f;--acc:#93cf9f;--acc-soft:#1e3524}
+:root[data-pal=plum]{--pri:#5b3a6e;--acc:#8a5aa8;--acc-soft:#f0e8f5}
+@media (prefers-color-scheme:dark){:root[data-pal=plum]:not([data-theme=light]){--pri:#c6a5dc;--acc:#c6a5dc;--acc-soft:#33243d}}
+:root[data-pal=plum][data-theme=dark]{--pri:#c6a5dc;--acc:#c6a5dc;--acc-soft:#33243d}
+:root[data-pal=clay]{--pri:#7a4030;--acc:#b8674a;--acc-soft:#f7e9e3}
+@media (prefers-color-scheme:dark){:root[data-pal=clay]:not([data-theme=light]){--pri:#e3a48c;--acc:#e3a48c;--acc-soft:#3d2820}}
+:root[data-pal=clay][data-theme=dark]{--pri:#e3a48c;--acc:#e3a48c;--acc-soft:#3d2820}
+:root[data-pal=slate]{--pri:#36424f;--acc:#5f7387;--acc-soft:#e8edf2}
+@media (prefers-color-scheme:dark){:root[data-pal=slate]:not([data-theme=light]){--pri:#a9bccd;--acc:#a9bccd;--acc-soft:#26303a}}
+:root[data-pal=slate][data-theme=dark]{--pri:#a9bccd;--acc:#a9bccd;--acc-soft:#26303a}
+.pals{display:flex;flex-wrap:wrap;gap:10px}
+.pal{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px 8px 8px;font:inherit;font-size:14px;cursor:pointer;min-height:44px}
+.pal i{width:26px;height:26px;border-radius:50%;display:block}
+.pal[aria-pressed=true]{border-color:var(--pri);font-weight:700}
 </style>
 </head>
 <body>
@@ -96,9 +115,12 @@ footer{font-size:12px;color:var(--mut);text-align:center;margin-top:18px}
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 'use strict';
+var PALS=[['harbor','Harbor','#1f4e5f'],['ocean','Ocean','#1d4f80'],['forest','Forest','#2f5a3a'],['plum','Plum','#5b3a6e'],['clay','Clay','#7a4030'],['slate','Slate','#36424f']];
+function validPal(p){for(var i=0;i<PALS.length;i++)if(PALS[i][0]===p)return p;return 'harbor';}
+function palCard(){return '<div class="card"><h2>Colour palette</h2><p class="mut sm">Pick the look you like. It works in light and dark mode and is remembered on this device.</p><div class="pals">'+PALS.map(function(p){return '<button class="pal" data-act="pal" data-id="'+p[0]+'" aria-pressed="'+(S.pal===p[0]?'true':'false')+'"><i style="background:'+p[2]+'"></i>'+p[1]+'</button>';}).join('')+'</div></div>';}
 
 // Trial only: paste your Etsy listing URL here.
-var ETSY_URL='https://www.etsy.com/shop/WildHarborPress';
+var ETSY_URL='https://www.etsy.com/listing/4629799195';
 var TRIAL_MAX=2;
 
 var TRIAL=true;
@@ -131,7 +153,7 @@ function norm(d){
   if(TRIAL){debts=debts.slice(0,2);strat='snowball';}
   var ids={};debts.forEach(function(x){ids[x.id]=1;});
   var pays=(Array.isArray(d.pays)?d.pays:[]).filter(function(p){return p&&typeof p==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(p.date||'');}).map(function(p){return{id:typeof p.id==='string'?p.id:uid(),debt:String(p.debt||''),name:String(p.name||'').slice(0,40),date:p.date,amt:num(p.amt)};});
-  return {v:1,cur:typeof d.cur==='string'?d.cur.slice(0,4):'$',theme:['auto','light','dark'].indexOf(d.theme)>=0?d.theme:'auto',calm:!!d.calm,strategy:strat,extra:num(d.extra),debts:debts,pays:pays.slice(-500),cleared:Math.round(num(d.cleared)),sample:!!d.sample};
+  return {v:1,cur:typeof d.cur==='string'?d.cur.slice(0,4):'$',theme:['auto','light','dark'].indexOf(d.theme)>=0?d.theme:'auto',pal:validPal(d.pal),calm:!!d.calm,strategy:strat,extra:num(d.extra),debts:debts,pays:pays.slice(-500),cleared:Math.round(num(d.cleared)),sample:!!d.sample};
 }
 function load(){var d=null;try{d=JSON.parse(localStorage.getItem(KEY));}catch(e){d=mem;}return norm(d);}
 function save(){mem=S;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -172,7 +194,7 @@ function debtName(id){for(var i=0;i<S.debts.length;i++)if(S.debts[i].id===id)ret
 function span(n){var y=Math.floor(n/12),m=n%12;var a=[];if(y)a.push(y+(y===1?' year':' years'));if(m||!y)a.push(m+(m===1?' month':' months'));return a.join(' ');}
 
 function toast(t){var el=document.getElementById('toast');el.textContent=t;el.className='on';clearTimeout(toast.t);toast.t=setTimeout(function(){el.className='';},2600);}
-function applyTheme(){var r=document.documentElement;if(S.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',S.theme);document.body.className=S.calm?'calm':'';}
+function applyTheme(){var r=document.documentElement;if(S.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',S.theme);if(S.pal&&S.pal!=='harbor')r.setAttribute('data-pal',S.pal);else r.removeAttribute('data-pal');document.body.className=S.calm?'calm':'';}
 
 
 function locked(title,inner){
@@ -324,6 +346,10 @@ function vTools(){
     '<label>Appearance<select id="theme"><option value="auto"'+(S.theme==='auto'?' selected':'')+'>Match my device</option><option value="light"'+(S.theme==='light'?' selected':'')+'>Light</option><option value="dark"'+(S.theme==='dark'?' selected':'')+'>Dark</option></select></label>'+
     '<label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="calm" style="width:22px;min-height:22px;margin:0"'+(S.calm?' checked':'')+'> Hide the big totals on the first screen</label>'+
     '<button class="btn" data-act="saveDisplay">Save</button></div>';
+  
+  
+  h+=locked('Colour palettes',palCard());
+  
   h+='<div class="card"><h2>Start over</h2><p class="mut">Removes every debt and payment from this browser.</p><button class="btn ghost" data-act="reset">Clear everything</button>'+(U.confirmReset?'<p style="margin-top:10px">Sure? This cannot be undone. <button class="btn sm" data-act="resetYes">Yes, clear it</button> <button class="btn ghost sm" data-act="resetNo">Keep my data</button></p>':'')+'</div>';
   return h;
 }
@@ -343,6 +369,7 @@ function val(id){var el=document.getElementById(id);return el?el.value:'';}
 function findDebt(id){for(var i=0;i<S.debts.length;i++)if(S.debts[i].id===id)return S.debts[i];return null;}
 
 var ACT={
+  pal:function(id){if(TRIAL)return;S.pal=validPal(id);save();applyTheme();toast('Palette changed.');},
   addDebt:function(){if(TRIAL&&S.debts.length>=2){toast('The trial holds 2 debts.');return;}U.tab='debts';U.adding=true;U.edit=null;},
   editDebt:function(id){U.edit=id;U.adding=false;},
   cancelDebt:function(){U.adding=false;U.edit=null;},
@@ -384,8 +411,8 @@ var ACT={
     S.debts=ds.map(function(x,i){return{id:'s'+i,name:x[0],bal:x[1],start:x[2],apr:x[3],min:x[4],due:x[5]};});
     S.extra=100;S.pays=[];S.cleared=0;S.sample=true;U.tab='focus';save();toast('Sample debts loaded. Tap around.');
   },
-  clearSample:function(){var keep={cur:S.cur,theme:S.theme,calm:S.calm};S=norm(keep);U.tab='focus';save();toast('Cleared. Add your first debt.');},
-  resetYes:function(){var keep={cur:S.cur,theme:S.theme,calm:S.calm};S=norm(keep);U.confirmReset=false;save();toast('Cleared.');}
+  clearSample:function(){var keep={cur:S.cur,theme:S.theme,pal:S.pal,calm:S.calm};S=norm(keep);U.tab='focus';save();toast('Cleared. Add your first debt.');},
+  resetYes:function(){var keep={cur:S.cur,theme:S.theme,pal:S.pal,calm:S.calm};S=norm(keep);U.confirmReset=false;save();toast('Cleared.');}
   
 };
 document.addEventListener('click',function(e){
