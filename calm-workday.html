@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calm Workday (Free Demo)</title>
+<style>
+:root{--bg:#f4f7f6;--card:#ffffff;--ink:#16252b;--mut:#55666d;--line:#d9e3e1;--pri:#1f4e5f;--btn:#1f4e5f;--btn-ink:#ffffff;--acc:#3f9d7c;--acc-soft:#e3f2ec;--warn:#9a4410;--warn-soft:#fbeadf;--r:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1722;--card:#172330;--ink:#e9eff1;--mut:#a3b3b9;--line:#283746;--pri:#9fd9c4;--btn:#2a6a80;--btn-ink:#ffffff;--acc:#58b894;--acc-soft:#1c3a37;--warn:#f0b48a;--warn-soft:#3a2a20}}
+:root[data-theme=dark]{--bg:#0f1722;--card:#172330;--ink:#e9eff1;--mut:#a3b3b9;--line:#283746;--pri:#9fd9c4;--btn:#2a6a80;--btn-ink:#ffffff;--acc:#58b894;--acc-soft:#1c3a37;--warn:#f0b48a;--warn-soft:#3a2a20}
+:root[data-pal=plum]{--pri:#5a3470;--btn:#5a3470;--acc:#9b6bb5;--acc-soft:#f0e7f5}
+:root[data-pal=slate]{--pri:#2f3e52;--btn:#2f3e52;--acc:#5f7896;--acc-soft:#e6ecf3}
+:root[data-pal=clay]{--pri:#74381f;--btn:#74381f;--acc:#c0703c;--acc-soft:#f8e9df}
+@media (prefers-color-scheme:dark){:root[data-pal=plum]:not([data-theme=light]){--pri:#d9bdea;--btn:#6d4486;--acc:#b58bd0;--acc-soft:#33243d}:root[data-pal=slate]:not([data-theme=light]){--pri:#c3d2e4;--btn:#46607e;--acc:#8ba3c0;--acc-soft:#232f3e}:root[data-pal=clay]:not([data-theme=light]){--pri:#f1c6a8;--btn:#8a4526;--acc:#d98d5c;--acc-soft:#3b271c}}
+:root[data-pal=plum][data-theme=dark]{--pri:#d9bdea;--btn:#6d4486;--acc:#b58bd0;--acc-soft:#33243d}
+:root[data-pal=slate][data-theme=dark]{--pri:#c3d2e4;--btn:#46607e;--acc:#8ba3c0;--acc-soft:#232f3e}
+:root[data-pal=clay][data-theme=dark]{--pri:#f1c6a8;--btn:#8a4526;--acc:#d98d5c;--acc-soft:#3b271c}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 120px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 10px}
+.brand{font-weight:800;font-size:20px;color:var(--pri);letter-spacing:-.01em}
+.brand small{display:block;font-weight:500;font-size:12.5px;color:var(--mut);letter-spacing:0}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 15px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
+nav.tabs button[aria-current=page]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:0 0 14px}
+.card h2{margin:0 0 4px;font-size:17px;color:var(--pri)}
+.card p.sub{margin:0 0 12px;color:var(--mut);font-size:14.5px}
+.now{border:2px solid var(--acc);background:linear-gradient(180deg,var(--acc-soft),var(--card))}
+.now .label{font-size:12.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--pri)}
+.now .big{font-size:25px;font-weight:800;line-height:1.25;margin:6px 0 10px;overflow-wrap:anywhere}
+.row{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.row .t{font-weight:600}
+.meta{color:var(--mut);font-size:13.5px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button.b{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:11px;padding:9px 13px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;min-height:42px}
+button.b.p{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+button.b.s{padding:6px 10px;min-height:36px;font-size:13.5px}
+button.b:focus-visible,nav.tabs button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12.5px;font-weight:700;background:var(--acc-soft);color:var(--pri);margin-right:6px}
+.chip.w{background:var(--warn-soft);color:var(--warn)}
+form.f{display:grid;gap:9px;margin-top:8px}
+form.f .two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px 12px;min-height:44px}
+textarea{min-height:92px;resize:vertical}
+label.l{font-size:13.5px;font-weight:600;color:var(--mut);display:grid;gap:4px}
+details summary{cursor:pointer;font-weight:700;color:var(--pri);padding:4px 0}
+.empty{color:var(--mut);font-size:14.5px;padding:6px 0}
+#timer{position:sticky;top:0;z-index:5;background:var(--btn);color:var(--btn-ink);border-radius:14px;padding:12px 16px;margin:0 0 12px;display:none;align-items:center;justify-content:space-between;gap:12px}
+#timer.on{display:flex}
+#timer .clock{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+#timer button{background:transparent;color:inherit;border:1px solid currentColor;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;z-index:9}
+#toast.on{opacity:1}
+.bars{display:flex;align-items:flex-end;gap:8px;height:120px;margin:10px 0 4px}
+.bars .bar{flex:1;text-align:center;font-size:12.5px;color:var(--mut);display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.bars .fill{background:var(--acc);border-radius:8px 8px 3px 3px;min-height:4px}
+.bars .n{font-weight:800;color:var(--ink)}
+.check{display:flex;gap:10px;align-items:center;padding:8px 0}
+.check input{width:22px;height:22px;min-height:0;flex:0 0 auto}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.swatches button{width:auto}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px}
+.lock{position:relative;overflow:hidden}
+.lock .ghost{filter:blur(4px);opacity:.6;pointer-events:none;user-select:none}
+.lock .over{margin-top:12px}
+.lock ul{margin:8px 0 12px;padding-left:20px}
+#etsybar{position:fixed;left:0;right:0;bottom:0;background:var(--btn);color:var(--btn-ink);padding:11px 16px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;z-index:8;font-weight:600;font-size:14.5px}
+#etsybar button{background:#fff;color:#16252b;border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:800;cursor:pointer}
+.foot{color:var(--mut);font-size:13px;text-align:center;margin-top:18px}
+.printonly{display:none}
+@media (max-width:600px){.row{flex-wrap:wrap}.row .grow{flex:1 1 100%}}
+@media (max-width:480px){form.f .two{grid-template-columns:1fr}.now .big{font-size:22px}}
+@media print{nav.tabs,#timer,#toast,#etsybar,.btns,form.f,.noprint,details summary{display:none!important}body{background:#fff;color:#000}.card{border:1px solid #999;break-inside:avoid}.printonly{display:block}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand">Calm Workday<small>One thing at a time.</small></div><div class="meta" id="today-date"></div></header>
+<div id="timer" role="status" aria-live="off"><div><div id="timer-label" style="font-size:13.5px;font-weight:700"></div><div class="clock" id="timer-clock">00:00</div></div><button type="button" data-act="timerStop">Stop</button></div>
+<nav class="tabs" id="tabs" aria-label="Sections"></nav>
+<main id="view"></main>
+<p class="foot">Your data stays in this browser on this device. Calm Workday is a planning tool, not medical advice.</p>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+var TRIAL=true;
+
+var ETSY_URL='https://www.etsy.com/listing/4632761501';
+var DEMO_MAX_TASKS=5;
+
+var KEY=TRIAL?'calmworkday_demo_v1':'calmworkday_v1';
+var PALS=['','plum','slate','clay'];
+var PAL_NAMES={'':'Calm','plum':'Plum','slate':'Slate','clay':'Clay'};
+var PAL_DOT={'':'#1f4e5f','plum':'#5a3470','slate':'#2f3e52','clay':'#74381f'};
+var ENERGY={low:'Low energy',med:'Medium energy',high:'High energy'};
+var SHUT=['Inbox is empty or parked','Tomorrow\'s one thing is chosen','Chase-ups are dated','Calendar checked for tomorrow','Laptop closed, work is done'];
+var DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var mem=null,energyPick='',T={end:0,label:'',h:null};
+
+function p2(n){return(n<10?'0':'')+n}
+function ymd(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function today(){return ymd(new Date())}
+function parse(s){var a=String(s).split('-');return new Date(+a[0],+a[1]-1,+a[2],12,0,0)}
+function isDate(s){return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(parse(s).getTime())}
+function addDays(s,n){var d=parse(s);d.setDate(d.getDate()+n);return ymd(d)}
+function diff(a,b){return Math.round((parse(b).getTime()-parse(a).getTime())/864e5)}
+function nice(s){if(!isDate(s))return'';var d=parse(s);return DOW[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function str(v,max){return typeof v==='string'?v.slice(0,max||300):''}
+
+function sample(){
+  var t=today();
+  return{v:1,theme:'auto',pal:'',tab:'today',sample:true,
+    tasks:[
+      {id:uid(),t:'Draft the Q1 budget summary for Dana',energy:'high',mins:45,status:'now',done:''},
+      {id:uid(),t:'Reply to the vendor about the renewal date',energy:'low',mins:10,status:'next',done:''},
+      {id:uid(),t:'Review slides 4 to 9 before Thursday',energy:'med',mins:25,status:'next',done:''},
+      {id:uid(),t:'Book the team offsite room',energy:'low',mins:5,status:'next',done:''},
+      {id:uid(),t:'Outline the onboarding checklist',energy:'med',mins:30,status:'later',done:''},
+      {id:uid(),t:'Clear expense receipts',energy:'low',mins:15,status:'later',done:''},
+      {id:uid(),t:'Send the meeting notes to the project channel',energy:'low',mins:10,status:'done',done:t},
+      {id:uid(),t:'Fix the broken link in the handover doc',energy:'low',mins:5,status:'done',done:t},
+      {id:uid(),t:'Finish the risk log update',energy:'med',mins:30,status:'done',done:addDays(t,-1)},
+      {id:uid(),t:'Call IT about the laptop',energy:'low',mins:10,status:'done',done:addDays(t,-1)},
+      {id:uid(),t:'Write the status report',energy:'high',mins:45,status:'done',done:addDays(t,-1)},
+      {id:uid(),t:'Prepare interview questions',energy:'med',mins:30,status:'done',done:addDays(t,-2)},
+      {id:uid(),t:'Submit timesheet',energy:'low',mins:5,status:'done',done:addDays(t,-3)},
+      {id:uid(),t:'Review the contract redlines',energy:'high',mins:60,status:'done',done:addDays(t,-3)},
+      {id:uid(),t:'Tidy the shared drive folder',energy:'low',mins:20,status:'done',done:addDays(t,-5)}
+    ],
+    inbox:[{id:uid(),t:'Ask Priya whether the March date is fixed'},{id:uid(),t:'Idea: template for weekly updates'},{id:uid(),t:'Renew parking permit'}],
+    meetings:[
+      {id:uid(),t:'Weekly project sync',date:t,time:'10:00',prep:'Bring the two open risks. Ask who owns the test plan.',notes:''},
+      {id:uid(),t:'1:1 with Dana',date:t,time:'14:30',prep:'Budget summary, leave dates, one win.',notes:''},
+      {id:uid(),t:'Vendor demo',date:addDays(t,2),time:'11:00',prep:'',notes:''}
+    ],
+    waits:[
+      {id:uid(),who:'Sam',what:'Signed purchase order',chase:addDays(t,-1),done:''},
+      {id:uid(),who:'Finance',what:'Cost centre code for the offsite',chase:t,done:''},
+      {id:uid(),who:'Priya',what:'Feedback on the draft plan',chase:addDays(t,3),done:''}
+    ],
+    deadlines:[
+      {id:uid(),t:'Q1 budget submission',due:addDays(t,4),step:'Draft the summary paragraph',done:''},
+      {id:uid(),t:'Performance review self-assessment',due:addDays(t,11),step:'List three wins from this quarter',done:''},
+      {id:uid(),t:'Client workshop',due:addDays(t,19),step:'Send the agenda to attendees',done:''}
+    ],
+    shut:{date:'',checks:[false,false,false,false,false]}
+  };
+}
+function blank(keep){return{v:1,theme:keep?keep.theme:'auto',pal:keep?keep.pal:'',tab:'today',sample:false,tasks:[],inbox:[],meetings:[],waits:[],deadlines:[],shut:{date:'',checks:[false,false,false,false,false]}}}
+function norm(o){
+  if(!o||typeof o!=='object')return null;
+  var s=blank();
+  s.theme=['auto','light','dark'].indexOf(o.theme)>=0?o.theme:'auto';
+  s.pal=PALS.indexOf(o.pal)>=0?o.pal:'';
+  if(TRIAL)s.pal='';
+  s.sample=!!o.sample;
+  s.tasks=(Array.isArray(o.tasks)?o.tasks:[]).filter(function(x){return x&&typeof x.t==='string'}).map(function(x){return{id:str(x.id,40)||uid(),t:str(x.t),energy:ENERGY[x.energy]?x.energy:'med',mins:Math.max(0,Math.min(480,parseInt(x.mins,10)||0)),status:['now','next','later','done'].indexOf(x.status)>=0?x.status:'later',done:isDate(x.done)?x.done:''}});
+  var seenNow=false;s.tasks.forEach(function(x){if(x.status==='now'){if(seenNow)x.status='next';seenNow=true}if(x.status==='done'&&!x.done)x.done=today()});
+  s.inbox=(Array.isArray(o.inbox)?o.inbox:[]).filter(function(x){return x&&typeof x.t==='string'}).map(function(x){return{id:str(x.id,40)||uid(),t:str(x.t)}});
+  s.meetings=(Array.isArray(o.meetings)?o.meetings:[]).filter(function(x){return x&&typeof x.t==='string'&&isDate(x.date)}).map(function(x){return{id:str(x.id,40)||uid(),t:str(x.t),date:x.date,time:/^\d{2}:\d{2}$/.test(x.time)?x.time:'',prep:str(x.prep,2000),notes:str(x.notes,4000)}});
+  s.waits=(Array.isArray(o.waits)?o.waits:[]).filter(function(x){return x&&typeof x.what==='string'}).map(function(x){return{id:str(x.id,40)||uid(),who:str(x.who,80),what:str(x.what),chase:isDate(x.chase)?x.chase:today(),done:isDate(x.done)?x.done:''}});
+  s.deadlines=(Array.isArray(o.deadlines)?o.deadlines:[]).filter(function(x){return x&&typeof x.t==='string'&&isDate(x.due)}).map(function(x){return{id:str(x.id,40)||uid(),t:str(x.t),due:x.due,step:str(x.step),done:isDate(x.done)?x.done:''}});
+  if(o.shut&&isDate(o.shut.date)&&Array.isArray(o.shut.checks)){s.shut.date=o.shut.date;s.shut.checks=SHUT.map(function(_,i){return!!o.shut.checks[i]})}
+  return s;
+}
+function load(){
+  var raw=null;
+  try{raw=window.localStorage.getItem(KEY)}catch(e){raw=mem}
+  if(raw){try{var s=norm(JSON.parse(raw));if(s)return s}catch(e){}}
+  return norm(sample());
+}
+function save(){
+  var raw=JSON.stringify(S);mem=raw;
+  try{window.localStorage.setItem(KEY,raw)}catch(e){}
+}
+var S=load();
+
+function applyTheme(){
+  var r=document.documentElement;
+  if(S.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',S.theme);
+  if(S.pal)r.setAttribute('data-pal',S.pal);else r.removeAttribute('data-pal');
+}
+function toast(m){var el=document.getElementById('toast');el.textContent=m;el.className='on';clearTimeout(toast.h);toast.h=setTimeout(function(){el.className=''},2600)}
+function byId(list,id){for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i];return null}
+function open(){return S.tasks.filter(function(x){return x.status!=='done'})}
+function st(k){return S.tasks.filter(function(x){return x.status===k})}
+
+function addTask(text,energy,mins,where){
+  text=String(text||'').trim();if(!text)return false;
+  
+  if(open().length>=DEMO_MAX_TASKS){toast('The demo holds '+DEMO_MAX_TASKS+' open tasks. Finish one, or get the full version.');return false}
+  
+  var status=where||'auto';
+  if(status==='auto')status=st('next').length<3?'next':'later';
+  S.tasks.push({id:uid(),t:text.slice(0,300),energy:ENERGY[energy]?energy:'med',mins:Math.max(0,Math.min(480,parseInt(mins,10)||0)),status:status,done:''});
+  return true;
+}
+function makeNow(id){
+  var x=byId(S.tasks,id);if(!x)return;
+  var cur=st('now')[0];
+  if(cur&&cur.id!==id){cur.status='next';S.tasks.splice(S.tasks.indexOf(cur),1);S.tasks.unshift(cur)}
+  x.status='now';
+  var nx=st('next');while(nx.length>3){nx.pop().status='later'}
+}
+
+function taskRow(x,acts){
+  return '<div class="row"><div class="grow"><div class="t">'+esc(x.t)+'</div><div class="meta"><span class="chip">'+esc(ENERGY[x.energy])+'</span>'+(x.mins?esc(x.mins)+' min':'')+'</div></div><div class="btns">'+acts+'</div></div>';
+}
+function btn(act,id,label,cls){return '<button type="button" class="b s '+(cls||'')+'" data-act="'+act+'" data-id="'+esc(id)+'">'+label+'</button>'}
+
+function vToday(){
+  var t=today(),now=st('now')[0],next=st('next'),later=st('later');
+  var doneToday=S.tasks.filter(function(x){return x.status==='done'&&x.done===t});
+  var h='';
+  if(S.sample)h+='<div class="card noprint"><h2>This is sample data</h2><p class="sub">Have a look around, then clear it and add your own.</p><div class="btns"><button type="button" class="b p" data-act="clearSample">Clear sample data</button></div></div>';
+  if(now){
+    h+='<section class="card now"><div class="label">Now</div><div class="big">'+esc(now.t)+'</div><div class="meta" style="margin-bottom:12px"><span class="chip">'+esc(ENERGY[now.energy])+'</span>'+(now.mins?esc(now.mins)+' min':'')+'</div><div class="btns">'
+      +'<button type="button" class="b p" data-act="start" data-min="5">Just start: 5 min</button>'
+      
+      +'<button type="button" class="b" data-act="done" data-id="'+esc(now.id)+'">Done</button><button type="button" class="b" data-act="notNow" data-id="'+esc(now.id)+'">Not now</button></div></section>';
+  }else{
+    var pool=next.concat(later).filter(function(x){return!energyPick||x.energy===energyPick}).sort(function(a,b){return(a.mins||999)-(b.mins||999)}).slice(0,3);
+    h+='<section class="card now"><div class="label">Now</div><div class="big">Pick one thing.</div><p class="sub">How is your energy right now?</p><div class="btns" style="margin-bottom:10px">';
+    ['low','med','high'].forEach(function(k){h+='<button type="button" class="b s'+(energyPick===k?' p':'')+'" aria-pressed="'+(energyPick===k)+'" data-act="energy" data-k="'+k+'">'+ENERGY[k]+'</button>'});
+    h+='</div>';
+    if(pool.length){pool.forEach(function(x){h+=taskRow(x,btn('now',x.id,'Start this','p'))})}else h+='<div class="empty">'+(open().length?'Nothing matches that energy. Pick another, or add something small.':'Nothing waiting. Add one small task below.')+'</div>';
+    h+='</section>';
+  }
+  h+='<section class="card"><h2>Next (up to 3)</h2><p class="sub">Three is the limit on purpose. Everything else waits in Later.</p>';
+  if(next.length)next.forEach(function(x){h+=taskRow(x,btn('now',x.id,'Make it now','p')+btn('done',x.id,'Done')+btn('later',x.id,'Later'))});else h+='<div class="empty">Nothing queued.</div>';
+  h+='<form class="f noprint" data-form="task"><label class="l">Add a task<input name="t" maxlength="300" placeholder="Start with a verb: Email, Draft, Call" required></label><div class="two"><label class="l">Energy it needs<select name="energy"><option value="low">Low</option><option value="med" selected>Medium</option><option value="high">High</option></select></label><label class="l">Rough minutes<select name="mins"><option>5</option><option>10</option><option>15</option><option selected>25</option><option>45</option><option>60</option><option>90</option></select></label></div><div class="btns"><button class="b p" type="submit">Add task</button></div></form></section>';
+  h+='<section class="card"><details'+(later.length&&later.length<4?' open':'')+'><summary>Later ('+later.length+')</summary>';
+  if(later.length)later.forEach(function(x){h+=taskRow(x,btn('next',x.id,'Move to Next')+btn('done',x.id,'Done')+btn('del',x.id,'Delete'))});else h+='<div class="empty">Empty.</div>';
+  h+='</details></section>';
+  
+  
+  h+=locked('Today at a glance','Your meetings and chase-ups for today, on the same screen as your one task.',['Meetings with prep notes','Chase-ups that are due','Deadlines with a next tiny step'],'<div class="row"><div class="grow"><div class="t">Meetings</div><div class="meta">10:00 Weekly project sync<br>14:30 1:1 with Dana</div></div></div><div class="row"><div class="grow"><div class="t">Chase-ups due</div><div class="meta">Sam: Signed purchase order</div></div></div>');
+  
+  h+='<section class="card"><h2>Done today: '+doneToday.length+'</h2>';
+  if(doneToday.length)doneToday.forEach(function(x){h+='<div class="row"><div class="grow"><div class="t">&#10003; '+esc(x.t)+'</div></div><div class="btns">'+btn('undo',x.id,'Undo')+'</div></div>'});else h+='<div class="empty">Your finished tasks land here. Small ones count.</div>';
+  h+='</section>';
+  return h;
+}
+
+function vCapture(){
+  var h='<section class="card"><h2>Brain dump</h2><p class="sub">Get it out of your head. One thought per line. Sort it later.</p><form class="f" data-form="dump"><label class="l">What is on your mind?<textarea name="t" placeholder="Type anything. Press Add when done."></textarea></label><div class="btns"><button class="b p" type="submit">Add to inbox</button></div></form></section>';
+  h+='<section class="card"><h2>Inbox ('+S.inbox.length+')</h2><p class="sub">Decide once: do it today, park it, or delete it.</p>';
+  if(S.inbox.length)S.inbox.forEach(function(x){
+    h+='<div class="row"><div class="grow"><div class="t">'+esc(x.t)+'</div></div><div class="btns">'+btn('inToday',x.id,'Today','p')+btn('inLater',x.id,'Later')
+    
+    +btn('inDel',x.id,'Delete')+'</div></div>'});
+  else h+='<div class="empty">Inbox zero. Nice.</div>';
+  h+='</section>';
+  return h;
+}
+
+
+
+function locked(title,sub,points,ghost){
+  return '<section class="card lock"><h2>'+esc(title)+' <span class="chip">Full version</span></h2><p class="sub">'+esc(sub)+'</p><div class="ghost" aria-hidden="true">'+ghost+'</div><div class="over"><ul>'+points.map(function(p){return'<li>'+esc(p)+'</li>'}).join('')+'</ul><div class="btns"><button type="button" class="b p" data-act="etsy">Get the full version on Etsy</button></div></div></section>';
+}
+function vMeetings(){return locked('Meetings','Prep before, actions after. Turn meeting notes into tasks in one tap.',['Prep note for every meeting','Turn action lines into tasks','Calendar (.ics) export'],'<div class="row"><div class="grow"><div class="t">Weekly project sync</div><div class="meta">Today 10:00. Prep: bring the two open risks.</div></div></div><div class="row"><div class="grow"><div class="t">1:1 with Dana</div><div class="meta">Today 14:30</div></div></div>')}
+function vWaiting(){return locked('Waiting on','Park what is in someone else\'s court, with a chase date, and stop carrying it.',['Chase dates with overdue flags','One tap: chased, remind me in 3 days','Send inbox items straight here'],'<div class="row"><div class="grow"><div class="t">Signed purchase order</div><div class="meta">Overdue 1d. Sam</div></div></div><div class="row"><div class="grow"><div class="t">Cost centre code</div><div class="meta">Chase today. Finance</div></div></div>')}
+function vDeadlines(){return locked('Deadlines','Every deadline carries a next tiny step you can send to Today.',['Days-left countdown','Next tiny step per deadline','Send the step to Today in one tap'],'<div class="row"><div class="grow"><div class="t">Q1 budget submission</div><div class="meta">4 days left. Next tiny step: draft the summary paragraph</div></div></div>')}
+function vReview(){return locked('Review and shutdown','See what you finished this week, and close the workday properly.',['7-day done chart, no streaks','5-step shutdown checklist','Print today or save as PDF','Focus 25 and Focus 45 timers','Backup and restore','4 colour palettes'],'<div class="bars"><div class="bar"><div class="fill" style="height:40%"></div></div><div class="bar"><div class="fill" style="height:70%"></div></div><div class="bar"><div class="fill" style="height:30%"></div></div><div class="bar"><div class="fill" style="height:80%"></div></div></div>')}
+
+
+function vSettings(){
+  var h='<section class="card"><h2>Appearance</h2><p class="sub">Theme</p><div class="btns" style="margin-bottom:12px">';
+  [['auto','Match device'],['light','Light'],['dark','Dark']].forEach(function(o){h+='<button type="button" class="b s'+(S.theme===o[0]?' p':'')+'" aria-pressed="'+(S.theme===o[0])+'" data-act="theme" data-k="'+o[0]+'">'+o[1]+'</button>'});
+  h+='</div>';
+  
+  h+='</section>';
+  
+  
+  h+=locked('Palettes and backup','Make it yours and keep it safe.',['4 colour palettes','Download and restore a backup file'],'<div class="btns"><span class="chip">Calm</span><span class="chip">Plum</span><span class="chip">Slate</span><span class="chip">Clay</span></div>');
+  
+  h+='<section class="card"><h2>Data</h2><p class="sub">Your data is stored only in this browser. Nothing is sent anywhere, and there is no account.</p><div class="btns">'+(S.sample?'<button type="button" class="b" data-act="clearSample">Clear sample data</button>':'')+'<button type="button" class="b" data-act="askReset">Erase everything</button></div><div id="reset-confirm"></div></section>';
+  h+='<section class="card"><h2>About</h2><p class="sub">Calm Workday is a planning tool for people who find work admin overwhelming. It is not medical advice, diagnosis or treatment. For personal use.</p></section>';
+  return h;
+}
+
+var TABS=[['today','Today'],['capture','Brain dump'],['meetings','Meetings'],['waiting','Waiting on'],['deadlines','Deadlines'],['review','Review'],['settings','Settings']];
+var VIEWS={today:vToday,capture:vCapture,meetings:vMeetings,waiting:vWaiting,deadlines:vDeadlines,review:vReview,settings:vSettings};
+function render(){
+  if(!VIEWS[S.tab])S.tab='today';
+  applyTheme();
+  document.getElementById('today-date').textContent=nice(today());
+  document.getElementById('tabs').innerHTML=TABS.map(function(t){return'<button type="button" data-act="tab" data-k="'+t[0]+'"'+(S.tab===t[0]?' aria-current="page"':'')+'>'+t[1]+'</button>'}).join('');
+  document.getElementById('view').innerHTML=VIEWS[S.tab]();
+}
+function commit(){save();render()}
+
+function tick(){
+  var left=Math.max(0,Math.round((T.end-Date.now())/1000));
+  document.getElementById('timer-clock').textContent=p2(Math.floor(left/60))+':'+p2(left%60);
+  if(left<=0){clearInterval(T.h);T.h=null;document.getElementById('timer-label').textContent='Time is up. Keep going, or take a break.';document.title='Time is up';toast('Time is up. Keep going, or take a break.')}
+}
+function startTimer(mins,label){
+  clearInterval(T.h);T.end=Date.now()+mins*60000;T.label=label;
+  document.getElementById('timer-label').textContent=label;
+  document.getElementById('timer').className='on';
+  tick();T.h=setInterval(tick,1000);
+}
+function stopTimer(){clearInterval(T.h);T.h=null;document.getElementById('timer').className='';document.title='Calm Workday'}
+
+var ACT={
+  tab:function(d){S.tab=d.k;commit();try{window.scrollTo(0,0)}catch(e){}},
+  clearSample:function(){S=blank(S);commit();toast('Sample data cleared.')},
+  energy:function(d){energyPick=energyPick===d.k?'':d.k;render()},
+  now:function(d){makeNow(d.id);commit()},
+  next:function(d){var x=byId(S.tasks,d.id);if(!x)return;if(st('next').length>=3){toast('Next is full. Finish or move one first.');return}x.status='next';commit()},
+  later:function(d){var x=byId(S.tasks,d.id);if(x){x.status='later';commit()}},
+  notNow:function(d){var x=byId(S.tasks,d.id);if(!x)return;x.status=st('next').length<3?'next':'later';stopTimer();commit()},
+  done:function(d){var x=byId(S.tasks,d.id);if(!x)return;var was=x.status;x.status='done';x.done=today();if(was==='now')stopTimer();commit();toast('Done. That counts.')},
+  undo:function(d){var x=byId(S.tasks,d.id);if(x){x.status=st('next').length<3?'next':'later';x.done='';commit()}},
+  del:function(d){S.tasks=S.tasks.filter(function(x){return x.id!==d.id});commit()},
+  start:function(d){
+    var m=parseInt(d.min,10)||5;
+    
+    m=5;
+    
+    var now=st('now')[0];startTimer(m,(m===5?'Just start: ':'Focus: ')+(now?now.t:''));
+  },
+  timerStop:function(){stopTimer()},
+  inToday:function(d){var x=byId(S.inbox,d.id);if(x&&addTask(x.t,'med',25,'auto')){S.inbox=S.inbox.filter(function(i){return i.id!==d.id});commit()}},
+  inLater:function(d){var x=byId(S.inbox,d.id);if(x&&addTask(x.t,'med',25,'later')){S.inbox=S.inbox.filter(function(i){return i.id!==d.id});commit()}},
+  inDel:function(d){S.inbox=S.inbox.filter(function(i){return i.id!==d.id});commit()},
+  theme:function(d){if(['auto','light','dark'].indexOf(d.k)>=0){S.theme=d.k;commit()}},
+  askReset:function(){document.getElementById('reset-confirm').innerHTML='<p class="sub" style="margin-top:12px">This deletes all tasks, meetings and notes in this browser. It cannot be undone.</p><div class="btns"><button type="button" class="b p" data-act="reset">Yes, erase everything</button><button type="button" class="b" data-act="tab" data-k="settings">Cancel</button></div>'},
+  reset:function(){S=blank(S);commit();toast('Everything erased.')}
+};
+
+
+ACT.etsy=function(){try{window.open(ETSY_URL,'_blank','noopener')}catch(e){}};
+
+
+var FORMS={
+  task:function(f){if(addTask(f.elements.t.value,f.elements.energy.value,f.elements.mins.value,'auto'))commit()},
+  dump:function(f){var lines=String(f.elements.t.value).split(/\r?\n/).map(function(s){return s.trim()}).filter(Boolean);if(!lines.length)return;lines.forEach(function(s){S.inbox.push({id:uid(),t:s.slice(0,300)})});commit();toast(lines.length+' added to inbox.')}
+};
+
+
+document.addEventListener('click',function(e){
+  var el=e.target.closest?e.target.closest('[data-act]'):null;
+  if(!el)return;
+  var fn=ACT[el.getAttribute('data-act')];
+  if(fn)fn(el.dataset);
+});
+document.addEventListener('submit',function(e){
+  var f=e.target,fn=FORMS[f.getAttribute('data-form')];
+  if(!fn)return;
+  e.preventDefault();fn(f);
+});
+
+
+(function(){var b=document.createElement('div');b.id='etsybar';b.innerHTML='<span>Free demo: Today and Brain dump, up to '+DEMO_MAX_TASKS+' open tasks.</span><button type="button" data-act="etsy">Get the full version on Etsy</button>';document.body.appendChild(b)})();
+
+if(/^#(today|capture|meetings|waiting|deadlines|review|settings)$/.test(location.hash))S.tab=location.hash.slice(1);
+render();
+</script>
+</body>
+</html>
